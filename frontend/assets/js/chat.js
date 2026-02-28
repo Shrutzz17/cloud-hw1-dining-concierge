@@ -25,17 +25,28 @@ $(document).ready(function() {
     }
   }
 
-  function callChatbotApi(message) {
-    // params, body, additionalParams
-    return sdk.chatbotPost({}, {
-      messages: [{
-        type: 'unstructured',
-        unstructured: {
-          text: message
+ function callChatbotApi(message) {
+  return fetch("https://xczl4k2w7j.execute-api.us-east-1.amazonaws.com/chat", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      messages: [
+        {
+          type: "unstructured",
+          unstructured: {
+            text: message
+          }
         }
-      }]
-    }, {});
-  }
+      ]
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    return data;
+  });
+}
 
   function insertMessage() {
     msg = $('.message-input').val();
@@ -50,7 +61,7 @@ $(document).ready(function() {
     callChatbotApi(msg)
       .then((response) => {
         console.log(response);
-        var data = response.data;
+        var data = response;
 
         if (data.messages && data.messages.length > 0) {
           console.log('received ' + data.messages.length + ' messages');
